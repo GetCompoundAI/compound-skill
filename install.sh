@@ -62,6 +62,19 @@ download() {
   fi
 }
 
+verify_checksum() {
+  local folder="$1" archive_name="$2" actual=""
+  if command -v sha256sum >/dev/null; then
+    actual="$(sha256sum "${folder}/${archive_name}")"
+  elif command -v shasum >/dev/null; then
+    actual="$(shasum -a 256 "${folder}/${archive_name}")"
+  else
+    error "sha256sum or shasum required"
+  fi
+  grep -qxF "${actual%% *}  ${archive_name}" "${folder}/SHA256SUMS" ||
+    error "${archive_name} does not match its checksum in the release"
+}
+
 main() {
   local platform="" version="" archive_name="" url="" tmp="" install_dir=""
 
@@ -80,6 +93,8 @@ main() {
 
   info "Downloading ${url}..."
   download "$url" "${tmp}/${archive_name}"
+  download "https://github.com/${REPO}/releases/download/${version}/SHA256SUMS" "${tmp}/SHA256SUMS"
+  verify_checksum "$tmp" "$archive_name"
 
   tar xzf "${tmp}/${archive_name}" -C "$tmp"
 

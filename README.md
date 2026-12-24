@@ -96,7 +96,7 @@ Work goes to Frankie, your default agent, unless you name one: `compound agent <
 compound update
 ```
 
-The CLI also checks for a new release before each command. In a terminal it asks first; elsewhere it updates itself. Turn this off with `compound config set auto-update off`.
+The CLI also checks for a new release before each command. In a terminal it asks first; elsewhere it only says that one exists. `compound config set auto-update on` makes it update itself everywhere, and `off` stops it asking.
 
 ## Use with OpenClaw
 
